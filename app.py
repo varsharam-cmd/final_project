@@ -44,9 +44,9 @@ BANNED_WORDS = {"fuck", "fucking", "shit", "bitch", "asshole", "bastard", "cunt"
 
 @app.context_processor
 def template_helpers():
-    """makes these names available in every template, so templates can
-    write {{ COSTS[...] }} or {% if logged_in %} without each page function
-    passing them in. Flask calls this automatically before showing any page.
+    """Including this was suggested by Claude. makes these names available in every
+    template, so templates can write {{ COSTS[...] }} or {% if logged_in %} without each
+    page function passing them in. Flask calls this automatically before showing any page.
 
     "logged_in" True when the visitor's session has a user_id in it,
     which only happens after a successful admin login (see login())."""
