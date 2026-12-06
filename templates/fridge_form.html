@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{# One form for four jobs. `mode` (passed in by app.py) says which:
+   "suggest" (a visitor), "add" and "edit" (admin), "review" (admin checking a suggestion).
+   Sharing one form means adding a field only has to be done once.
+
+   `fridge` is a dictionary of the values to show in the fields: empty for a
+   new form, the stored details when editing, or what was just typed when
+   the form is shown again with errors. `fridge['name'] or ''` shows an empty
+   field when there's no value, instead of the word "None". #}
+{% set titles = {"suggest": "Suggest a fridge", "add": "Add a fridge",
+                 "edit": "Edit " ~ (fridge['name'] or ''), "review": "Review suggestion"} %}
+{% block title %}{{ titles[mode] }} · FridgeFinder{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+
+{# A small helper: a dropdown for one of the choice dictionaries in app.py.
+   A "macro" is Jinja's version of a function: it's defined once here and
+   used three times below, e.g. {{ dropdown("cost", "Cost", COSTS) }}.
+   The loop makes one <option> per choice, and marks the fridge's current
+   value as selected. #}
+{% macro dropdown(name, label, choices) %}
+  <label>{{ label }}
+    <select name="{{ name }}">
+      {% for value, text in choices.items() %}
+        <option value="{{ value }}" {% if fridge[name] == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+{% endmacro %}
+
+{% block content %}
+<section class="page narrow">
+  <h1>{{ titles[mode] }}</h1>
+  {% if mode == "suggest" %}
+    <p class="muted">Know a fridge or food program that isn't listed? An administrator will check it before it appears.</p>
+  {% endif %}
+
+  <form class="form" method="post">
+    <label>Name * <input type="text" name="name" value="{{ fridge['name'] or '' }}" required></label>
+    <label>Street address * <input type="text" name="address" value="{{ fridge['address'] or '' }}" required></label>
+    <div class="row">
+      <label>Neighborhood <input type="text" name="neighborhood" value="{{ fridge['neighborhood'] or '' }}"></label>
+      <label>City * <input type="text" name="city" value="{{ fridge['city'] or '' }}" required></label>
+    </div>
+
+    <fieldset>
+      <legend>Map location</legend>
+      <p class="muted">Click the map where it is. You can drag the pin to adjust it.</p>
+      {# static/map.js draws the map in this <div> and, when it's clicked,
+         writes the position into the two hidden inputs below, which are sent
+         with the form. #}
+      <div id="picker" class="map small"></div>
+      <input type="hidden" name="latitude" value="{{ fridge['latitude'] or '' }}">
+      <input type="hidden" name="longitude" value="{{ fridge['longitude'] or '' }}">
+    </fieldset>
+
+    <fieldset>
+      <legend>Hours</legend>
+      <label class="check"><input type="radio" name="hours_mode" value="always" {% if fridge['hours_mode'] == 'always' %}checked{% endif %}> Open 24/7</label>
+      <label class="check"><input type="radio" name="hours_mode" value="weekly" {% if fridge['hours_mode'] == 'weekly' %}checked{% endif %}> Hours for each day (leave a day blank if it's closed):</label>
+      {# One row per day of the week (DAYS is ["mon", "tue", ...] from hours.py).
+         day ~ '_open' joins two strings, giving field names like "mon_open"
+         and "mon_close", which hours.from_form() reads. #}
+      <table class="hours">
+        {% for day in DAYS %}
+          <tr>
+            <th>{{ DAY_NAMES[day] }}</th>
+            <td><input type="time" name="{{ day }}_open" value="{{ fridge[day ~ '_open'] or '' }}" aria-label="{{ DAY_NAMES[day] }} opens"></td>
+            <td>to</td>
+            <td><input type="time" name="{{ day }}_close" value="{{ fridge[day ~ '_close'] or '' }}" aria-label="{{ DAY_NAMES[day] }} closes"></td>
+          </tr>
+        {% endfor %}
+      </table>
+      <label class="check"><input type="radio" name="hours_mode" value="unknown" {% if fridge['hours_mode'] not in ('always', 'weekly') %}checked{% endif %}> Hours not known</label>
+    </fieldset>
+
+    {{ dropdown("cost", "Cost", COSTS) }}
+    {{ dropdown("id_requirement", "ID", ID_RULES) }}
+    {{ dropdown("immigration_check", "Immigration status", IMMIGRATION) }}
+    <label>Notes <textarea name="notes" rows="3">{{ fridge['notes'] or '' }}</textarea></label>
+    <label>Contact <input type="text" name="contact" value="{{ fridge['contact'] or '' }}"></label>
+
+    {% if mode == "review" %}
+      <button type="submit">Approve and publish</button>
+    {% else %}
+      <button type="submit">{{ "Send suggestion" if mode == "suggest" else "Save" }}</button>
+    {% endif %}
+  </form>
+
+  {% if mode == "review" %}
+    <form method="post" action="{{ url_for('deny_suggestion', suggestion_id=fridge['id']) }}"
+          onsubmit="return confirm('Delete this suggestion?');">
+      <button type="submit" class="danger">Deny and delete</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='map.js') }}"></script>
+{% endblock %}
