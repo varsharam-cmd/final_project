@@ -60,29 +60,23 @@ def from_form(form):
 
 
 def load(hours_json):
-    """The stored hours as a dictionary, or None if not known (the column is
-    NULL). json.loads turns the stored text back into a dictionary."""
     return json.loads(hours_json) if hours_json else None
+#Read the JSON text and turn it back into a dictionary.
 
 
 def is_open(hours_json):
-    """Is the fridge open right now? Returns True or False, or None when the
-    hours aren't known (so the page can say nothing rather than guess).
+    #Returns true, fale, or none depending on if the location is opened, closed, or no hours founds.
+    #It checks for none (no hours entered), then true (if its 24/7). Thenit searches today's day
+    #in the week in Boston's time and looks up the hours for today. If the current time is between the
+    #opening and closing time it returns true.
 
-    The algorithm:
-      1. No hours stored             -> None (unknown)
-      2. Open 24/7                   -> True
-      3. Find today's day of the week in Boston, and look up today's hours.
-      4. Closed today (None)         -> False
-      5. Otherwise it's open if  opening time <= the time now < closing time
-    """
     schedule = load(hours_json)
     if schedule is None:
         return None
     if schedule.get("always"):
         return True
-    now = datetime.now(BOSTON)                     # the current date and time in Boston
-    today = schedule.get(DAYS[now.weekday()])      # e.g. schedule.get("tue") -> ["08:00", "20:00"]
+    now = datetime.now(BOSTON)
+    today = schedule.get(DAYS[now.weekday()])
     if today is None:
         return False
     opens, closes = today                          # unpack the two-item list

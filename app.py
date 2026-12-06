@@ -186,8 +186,8 @@ def fridge_page(fridge_id):
 
     return render_template("fridge.html", fridge=fridge, reviews=reviews,
                            open_now=hours.is_open(fridge["hours_json"]),
-                           # hours.load() returns None when hours aren't known.
-                           # "None or {}" gives {} (an empty dictionary), so
+                           # hours.load() returns None when hours are unknown
+                           # "None or {}" gives an empty dictionary, so
                            # .get("always") safely returns None instead of crashing.
                            always_open=(hours.load(fridge["hours_json"]) or {}).get("always"),
                            weekly=hours.weekly(fridge["hours_json"]))
@@ -195,10 +195,8 @@ def fridge_page(fridge_id):
 
 @app.route("/fridges/<int:fridge_id>/reviews", methods=["POST"])
 def add_review(fridge_id):
-    """Save a review posted from a fridge's page. methods=["POST"] means this
-    address only accepts form submissions, not someone just visiting it.
-
-    request.form holds what was typed into the form, by each field's name="..."."""
+    """Save a review posted from a fridge's page, request.form holds what was typed into the form,
+    by each field's name"""
     body = request.form.get("body", "").strip()
     author = request.form.get("author_name", "").strip()
     rating = request.form.get("rating", "")

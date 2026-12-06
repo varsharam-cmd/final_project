@@ -86,16 +86,12 @@ CREATE TABLE IF NOT EXISTS users (
 
 
 def connect():
-    """Open the database (sqlite3 creates the file if it doesn't exist yet).
+    """Open the database (sqlite3 creates the file if it doesn't exist yet)."""
 
-    By default each row comes back as a tuple, so you'd write row[1] and have
-    to remember which column is number 1. Setting row_factory to sqlite3.Row
-    lets us write row["name"] instead, like a dictionary."""
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    # SQLite only enforces REFERENCES and ON DELETE CASCADE (see the reviews
-    # table) when this setting is on, and it has to be turned on for every
-    # new connection.
+    # SQLite only enforces REFERENCES and ON DELETE CASCADE when this setting is on,
+    # so it has to be turned on for every new connection.
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
