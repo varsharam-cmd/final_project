@@ -41,7 +41,7 @@ def from_form(form):
 
     # Using a for loop to build out the schedule. We have an empty dictionary and empty
     # list which the use fills with the appropriate information.
-    schedule, errors = {}, []     # two variables at once: an empty dict and an empty list
+    schedule, errors = {}, []
     for day in DAYS:
         opens, closes = form.get(f"{day}_open", ""), form.get(f"{day}_close", "")
         if not opens and not closes:

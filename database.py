@@ -25,11 +25,11 @@ DEFAULT_ADMIN = ("administrator", "Password123")
 # number, and other tables and page addresses use it to refer to the row.
 
 # In reviews, "fridge_id ... REFERENCES fridges(id)" says each review
-# belongs to one fridge: it stores that fridge's id. "ON DELETE CASCADE"
-# means when that fridge is deleted, delete its reviews too, instead of
-# leaving reviews that point at a fridge that no longer exists.
+# belongs to one fridge, and "ON DELETE CASCADE"
+# means when that fridge is deleted, delete its reviews as well
 
 SCHEMA = """
+-- The main database of fridges
 CREATE TABLE IF NOT EXISTS fridges (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
     name              TEXT NOT NULL,
