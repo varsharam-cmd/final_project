@@ -24,3 +24,29 @@ app.teardown_appcontext(close_db)
 
 # create db tables and load fridge directory if this is the first time the app runs
 init_db()
+
+# create dictionary that maps values in db to text shown on site
+# storing fixed codes instead of display text = easier to change later on without
+# altering data
+
+COSTS = {"free": "Free", "pay_what_you_can": "Pay what you can",
+         "low_cost": "Low cost", "unknown": "Not sure"}
+ID_RULES = {"none": "No ID needed", "id_required": "ID required", "unknown": "Not sure"}
+IMMIGRATION = {"no": "No immigration status questions",
+               "yes": "Asks about immigration status", "unknown": "Not sure"}
+
+# banned words
+BANNED_WORDS = {"fuck", "fucking", "shit", "bitch", "asshole", "bastard", "cunt", "dick", "slut", "whore"}
+
+
+@app.context_processor
+def template_helpers():
+    """makes these names available in every template, so templates can
+    write {{ COSTS[...] }} or {% if logged_in %} without each page function
+    passing them in. Flask calls this automatically before showing any page.
+
+    "logged_in" True when the visitor's session has a user_id in it,
+    which only happens after a successful admin login (see login())."""
+    return {"COSTS": COSTS, "ID_RULES": ID_RULES, "IMMIGRATION": IMMIGRATION,
+            "DAYS": hours.DAYS, "DAY_NAMES": hours.DAY_NAMES,
+            "logged_in": "user_id" in session}
