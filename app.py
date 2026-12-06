@@ -50,3 +50,6 @@ def template_helpers():
     return {"COSTS": COSTS, "ID_RULES": ID_RULES, "IMMIGRATION": IMMIGRATION,
             "DAYS": hours.DAYS, "DAY_NAMES": hours.DAY_NAMES,
             "logged_in": "user_id" in session}
+
+# visitor page functions below
+
