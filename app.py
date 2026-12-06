@@ -14,4 +14,8 @@ from database import close_db, get_db, init_db     # our own file: database.py
 # can find the templates/ and static/ folders next to it.
 app = Flask(__name__)
 
-# want Flask to close_db() at the end of requests 
+# stores sessions in cookies in the user's browser
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
+
+# want Flask to automatically close_db() at the end of requests
+app.teardown_appcontext(close_db)
