@@ -1,5 +1,5 @@
-# some of the libraries below were identified through previous PSets; others were
-# sourced with the help/suggestions of Claude
+# some of the libraries below were identified through previous PSets, particularly
+# Finance; others were sourced with the help/suggestions of Claude
 
 import functools   # used to build the @admin_required "decorator" further down
 import os          # to read environment variables (settings from outside the code)
