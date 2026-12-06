@@ -31,7 +31,7 @@ BOSTON = ZoneInfo("America/New_York")
 
 def from_form(form):
     """Used AI for assistance in formatting this section. This function reads the hour field
-        using JSON then uses the mode variable to
+        using JSON then uses the mode variable to define the hours.
     """
     mode = form.get("hours_mode", "unknown")
     if mode == "always":

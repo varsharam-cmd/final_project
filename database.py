@@ -22,7 +22,7 @@ DEFAULT_ADMIN = ("administrator", "Password123")
 # "CREATE TABLE IF NOT EXISTS" creates the table only if it hasn't been created already
 
 # "id INTEGER PRIMARY KEY AUTOINCREMENT" means that every fridge gets a unique id
-# number, and other tables and page addresses use it to refer to one exact row.
+# number, and other tables and page addresses use it to refer to the row.
 
 #   - In reviews, "fridge_id ... REFERENCES fridges(id)" says each review
 #     belongs to one fridge: it stores that fridge's id. "ON DELETE CASCADE"
