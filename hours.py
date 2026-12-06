@@ -39,12 +39,8 @@ def from_form(form):
     if mode != "weekly":
         return None, []           # "Hours not known"
 
-    # Build the schedule one day at a time. For each of the 7 days there are
-    # four possibilities:
-    #   both times blank       -> closed that day (stored as None)
-    #   only one time filled   -> a mistake, so add an error
-    #   closes before it opens -> a mistake, so add an error
-    #   otherwise              -> store [opens, closes]
+    # Using a for loop to build out the schedule. We have an empty dictionary and empty
+    # list which the use fills with the appropriate information.
     schedule, errors = {}, []     # two variables at once: an empty dict and an empty list
     for day in DAYS:
         opens, closes = form.get(f"{day}_open", ""), form.get(f"{day}_close", "")

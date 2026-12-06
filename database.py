@@ -24,10 +24,10 @@ DEFAULT_ADMIN = ("administrator", "Password123")
 # "id INTEGER PRIMARY KEY AUTOINCREMENT" means that every fridge gets a unique id
 # number, and other tables and page addresses use it to refer to the row.
 
-#   - In reviews, "fridge_id ... REFERENCES fridges(id)" says each review
-#     belongs to one fridge: it stores that fridge's id. "ON DELETE CASCADE"
-#     means: when that fridge is deleted, delete its reviews too, instead of
-#     leaving reviews that point at a fridge that no longer exists.
+# In reviews, "fridge_id ... REFERENCES fridges(id)" says each review
+# belongs to one fridge: it stores that fridge's id. "ON DELETE CASCADE"
+# means when that fridge is deleted, delete its reviews too, instead of
+# leaving reviews that point at a fridge that no longer exists.
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS fridges (
@@ -43,8 +43,8 @@ CREATE TABLE IF NOT EXISTS fridges (
     notes             TEXT,
     contact           TEXT,
     latitude          REAL,             -- map pin; NULL = not on the map
-    longitude         REAL,
-    last_verified     TEXT              -- YYYY-MM-DD
+    longitude         REAL,             -- map pin; NULL = not on the map
+    last_verified     TEXT              -- YYYY-MM-DD format
 );
 
 -- Fridges suggested by visitors, waiting for the admin to approve or deny.
