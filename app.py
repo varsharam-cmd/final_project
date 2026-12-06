@@ -151,15 +151,15 @@ def fridge_list():
     # This comprehension loops over the fridges, skips any without a location
     # (the "if" at the end), and builds a small dictionary for each of the rest.
     # url_for("fridge_page", fridge_id=5) builds the address "/fridges/5".
+
+    # NOTE: bug here: clicking "open now" doesn't actually change pins shown
     pins = [{"name": f["name"], "address": f["address"], "lat": f["latitude"], "lng": f["longitude"],
              "url": url_for("fridge_page", fridge_id=f["id"])}
             for f in fridges if f["latitude"] is not None]
 
-    # Every city, for the dropdown (copied/modified from home page).
+    # Every city for dropdown (copied/modified from home page)
     cities = [row["city"] for row in db.execute("SELECT DISTINCT city FROM fridges ORDER BY city")]
 
-    # The filter values are passed back too, so the form shows what the
-    # visitor chose (e.g. the "Open now" box stays ticked).
     return render_template("fridges.html", fridges=fridges, pins=pins, open_status=open_status,
                            cities=cities, search=search, city=city, cost=cost,
                            open_now=open_now, no_id=no_id, no_immigration=no_immigration)
@@ -167,23 +167,20 @@ def fridge_list():
 
 @app.route("/fridges/<int:fridge_id>")
 def fridge_page(fridge_id):
-    """One fridge's page. The <int:fridge_id> in the route means: whatever
-    number is at the end of the address (/fridges/12) is passed to this
-    function as fridge_id. Flask only matches whole numbers, so /fridges/abc
-    gets a "page not found" without this function ever running."""
+    """Pages for each individual logged fridge. <int:fridge_id> in the route
+    means that whatever number is on the end of the address is passed to the function
+    as fridge_id. Flask will only accept integers, so letters will result in a 404 error"""
+
     db = get_db()
 
-    # (fridge_id,) is a tuple with one item. The comma is what makes it a
-    # tuple: (fridge_id) on its own would just be the number in brackets.
-    # db.execute wants a list or tuple of values, one per ?.
+    # (fridge_id,) is a tuple with one item as db.execute requires a list or tuple of values, one per ?.
     fridge = db.execute("SELECT * FROM fridges WHERE id = ?", (fridge_id,)).fetchone()
     if fridge is None:
-        # No fridge with that id. abort(404) stops here and shows the
-        # "Page not found" page (see not_found() below).
+        # No fridge with that id --> abort(404)
         abort(404)
 
     # Newest reviews first: ids count up as reviews are added, so sorting by
-    # id in DESCending order puts the most recent at the top.
+    # id in desc order puts the most recent at the top.
     reviews = db.execute("SELECT * FROM reviews WHERE fridge_id = ? ORDER BY id DESC",
                          (fridge_id,)).fetchall()
 

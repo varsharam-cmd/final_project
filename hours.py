@@ -49,19 +49,13 @@ def from_form(form):
         elif not opens or not closes:
             errors.append(f"{DAY_NAMES[day]}: enter both an opening and a closing time.")
         elif closes <= opens:
-            # Why we can compare times as text: strings are compared letter
-            # by letter, left to right, like alphabetical order. Because both
-            # times always have exactly the form "HH:MM" (two digits, colon,
-            # two digits), comparing letter by letter gives the same answer as
-            # comparing the times: "08:30" < "17:00" because "0" comes before
-            # "1". (This would break for "8:30", which is why the zero matters.)
+            # Requirements are that both fields are filled and times are entered as _ _ : _ _
+            # For example, 8:35 must be 08:35.
             errors.append(f"{DAY_NAMES[day]}: the closing time must be after the opening time.")
         else:
             schedule[day] = [opens, closes]
 
-    # Only save the schedule if every day was fine. Python's "x if condition
-    # else y" picks one of two values: here None when there were errors,
-    # otherwise the schedule as JSON text.
+    # Converts the schedule dictionary to JSON unless errors were found.
     return (None if errors else json.dumps(schedule)), errors
 
 

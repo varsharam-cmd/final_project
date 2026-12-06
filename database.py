@@ -47,8 +47,8 @@ CREATE TABLE IF NOT EXISTS fridges (
     last_verified     TEXT              -- YYYY-MM-DD format
 );
 
--- Fridges suggested by visitors, waiting for the admin to approve or deny.
--- Same columns as fridges, minus last_verified, plus when it was sent.
+-- Suggestions for new fridges to be added, waiting for the admin to approve or deny.
+-- Has the same data as fridges, but without last_verified, and with a new data point: when it was sent (created_at).
 CREATE TABLE IF NOT EXISTS suggestions (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
     name              TEXT NOT NULL,
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS suggestions (
     created_at        TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- ON DELETE CASCADE: deleting a fridge deletes its reviews too.
+-- The table of reviews, and is deleted if the fridge it references is deleted
 CREATE TABLE IF NOT EXISTS reviews (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     fridge_id   INTEGER NOT NULL REFERENCES fridges(id) ON DELETE CASCADE,
@@ -76,6 +76,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- The table of administrators that can edit the actual fridges
 CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     username      TEXT NOT NULL UNIQUE,
