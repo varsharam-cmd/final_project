@@ -58,8 +58,8 @@ def home():
     """The home page: a search box, a city dropdown, and a count of places."""
     db = get_db()
 
-    # SELECT DISTINCT returns each city only once, even though many fridges
-    # share a city. db.execute(...) gives back the matching rows one at a
+    # SELECT DISTINCT returns each city only once so we have a consolidated list of
+    # unique fridges. db.execute(...) gives back the matching rows one at a
     # time; the "list comprehension" below loops over them and keeps just the
     # city from each row. Essentially:
     #     cities = []
@@ -74,3 +74,23 @@ def home():
     # Fill in templates/index.html. Each name=value pair becomes a variable
     # the template can use, e.g. {{ count }}.
     return render_template("index.html", cities=cities, count=count)
+
+@app.route("/fridges")
+def fridge_list():
+    """The list and map, with search and filters.
+
+    The filters arrive in the address after a "?", for example
+        /fridges?city=Cambridge&no_id=1
+    request.args is a dictionary-like object holding those pairs:
+        request.args.get("city")  -> "Cambridge"
+        request.args.get("no_id") -> "1"
+    .get(name, default) returns the default when the filter wasn't used.
+    """
+    search = request.args.get("q", "").strip()     # .strip() removes spaces at both ends
+    city = request.args.get("city", "")
+    cost = request.args.get("cost", "")
+    # A ticked checkbox sends "1"; an unticked one sends nothing at all.
+    # Comparing with == "1" turns that into True or False.
+    open_now = request.args.get("open_now") == "1"
+    no_id = request.args.get("no_id") == "1"
+    no_immigration = request.args.get("no_immigration") == "1"
