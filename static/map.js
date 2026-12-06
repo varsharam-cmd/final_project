@@ -5,8 +5,10 @@
 // This is the JS for each page; it runs in the visitor's browser.
 // L is the Leaflet library
 //
-
-// Inf
+// we used Claude to identify and figure out how to incorporate Leaflet maps into
+// our page so we could visually represent each of the fridges. As such, we also
+// had Claude help us debug/condense our code where it could
+//
 // Both maps are on different pages, so each section first checks whether its
 // map's element is on the current page. `if (listMap)` is false when
 // getElementById found nothing (null), and then the whole section is skipped.
@@ -24,10 +26,10 @@ function addStreetMap(map) {
   }).addTo(map);
 }
 
-// ---- Find a Fridge: one pin per fridge ----
+// one pin per fridge
 var listMap = document.getElementById("fridge-map");
 if (listMap) {
-  // Create the map inside that element, centered on Boston at zoom level 11
+  // put map inside that element, centered on Boston at zoom level 11
   // (higher numbers zoom in further; 11 shows a whole city).
   var map = L.map(listMap).setView(BOSTON, 11);
   addStreetMap(map);

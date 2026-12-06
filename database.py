@@ -14,28 +14,21 @@ DB_PATH = os.path.join(HERE, "fridgefinder.db")
 DIRECTORY_CSV = os.path.join(HERE, "data", "directory.csv")
 
 # A default administrator username and password, which is used to
-# add/delete
+# add, delete, or edit the details of fridges
 DEFAULT_ADMIN = ("administrator", "Password123")
 
-# THE TABLES
-# This text is SQL, run once by init_db(). Notes on what it says:
-#   - "CREATE TABLE IF NOT EXISTS" makes the table only if it isn't there yet,
-#     so running this every time the app starts is harmless.
-#   - Each line inside is one column: its name, then its type. TEXT holds
-#     words, INTEGER whole numbers, REAL decimal numbers.
-#   - NOT NULL means the column must always have a value. Columns without it
-#     may be NULL, SQL's word for "no value" (Python's None).
-#   - "id INTEGER PRIMARY KEY AUTOINCREMENT": every row gets a unique id
-#     number, picked automatically (1, 2, 3, ...). Other tables and page
-#     addresses (/fridges/12) use it to refer to one exact row.
-#   - DEFAULT CURRENT_TIMESTAMP fills in the date and time automatically when a
-#     row is added, if we don't give a value.
+# The code is SQL, and run only once by init_db()
+
+# "CREATE TABLE IF NOT EXISTS" creates the table only if it hasn't been created already
+
+# "id INTEGER PRIMARY KEY AUTOINCREMENT" means that every fridge gets a unique id
+# number, and other tables and page addresses use it to refer to one exact row.
+
 #   - In reviews, "fridge_id ... REFERENCES fridges(id)" says each review
 #     belongs to one fridge: it stores that fridge's id. "ON DELETE CASCADE"
 #     means: when that fridge is deleted, delete its reviews too, instead of
 #     leaving reviews that point at a fridge that no longer exists.
-#   - "UNIQUE" in users: no two users can have the same username.
-#   - Anything after -- on a line is an SQL comment.
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS fridges (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,

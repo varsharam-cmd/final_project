@@ -30,12 +30,8 @@ BOSTON = ZoneInfo("America/New_York")
 
 
 def from_form(form):
-    """Turn the hours part of the fridge form into (hours_json, errors).
-
-    The form has hours_mode ("always", "weekly" or "unknown") and, for each
-    day, <day>_open and <day>_close (e.g. mon_open). A day left blank is closed.
-
-    Returns the JSON text to store (or None) and a list of error messages.
+    """Used AI for assistance in formatting this section. This function reads the hour field
+        using JSON then uses the mode variable to
     """
     mode = form.get("hours_mode", "unknown")
     if mode == "always":
