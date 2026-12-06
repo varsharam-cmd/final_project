@@ -99,3 +99,27 @@ def fridge_list():
     open_now = request.args.get("open_now") == "1"
     no_id = request.args.get("no_id") == "1"
     no_immigration = request.args.get("no_immigration") == "1"
+
+    # designing fixed sql requests in response to user input
+    sql = "SELECT * FROM fridges WHERE 1=1"
+    params = []
+    if search:
+        # LIKE does pattern matching; "%bread%" will return any value containing "bread".
+        # We check three columns, so we need the pattern three times, once for each ?.
+        # [x] * 3 makes a list with x repeated three times: [x, x, x].
+        sql += " AND (name LIKE ? OR address LIKE ? OR neighborhood LIKE ?)"
+        params += [f"%{search}%"] * 3
+    if city:
+        sql += " AND city = ?"
+        params.append(city)
+    if cost:
+        sql += " AND cost = ?"
+        params.append(cost)
+    if no_id:
+        sql += " AND id_requirement = 'none'"        # fixed text, nothing from the visitor
+    if no_immigration:
+        sql += " AND immigration_check = 'no'"
+    sql += " ORDER BY city, name"                    # sort by city, then by name within a city
+
+    db = get_db()
+    fridges = db.execute(sql, params).fetchall()
