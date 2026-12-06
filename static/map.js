@@ -2,17 +2,11 @@
 //  - On "Find a Fridge" (#fridge-map): a pin for every fridge in the list.
 //  - On the fridge form (#picker): click to set the fridge's location.
 //
-// THIS FILE IS JAVASCRIPT, NOT PYTHON. It runs in the visitor's browser
-// after the page has loaded, not on the server. A few differences from Python:
-//   - Comments start with // instead of #.
-//   - `var x = ...` creates a variable.
-//   - Blocks use { curly braces } instead of indentation, and lines end with ;
-//   - `function (x) { ... }` is an unnamed function, often passed straight
-//     into another function to be called later ("call this when...").
-//   - `document` is the web page itself. document.getElementById("pins")
-//     finds the HTML element with id="pins" in the page, or gives null.
-//   - L is the Leaflet library: L.map, L.marker, ... are its functions.
+// This is the JS for each page; it runs in the visitor's browser.
+// L is the Leaflet library
 //
+
+// Inf
 // Both maps are on different pages, so each section first checks whether its
 // map's element is on the current page. `if (listMap)` is false when
 // getElementById found nothing (null), and then the whole section is skipped.

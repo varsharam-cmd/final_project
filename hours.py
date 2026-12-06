@@ -16,20 +16,16 @@ json.loads(text) turns the text back into a dictionary.
 Times are "HH:MM" on a 24-hour clock ("08:00", "20:00"), and each day must
 close by midnight.
 """
-import json #Load in JSON to use
+import json #Load in JSON. Format for sharing data.
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-# The days in the order Python numbers them: datetime.weekday() returns 0 for
-# Monday, 1 for Tuesday, ... 6 for Sunday. So DAYS[now.weekday()] gives
-# today's short name, e.g. DAYS[0] == "mon".
+# The days go in order from 0 to 6 (Monday through Friday).
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 DAY_NAMES = {"mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday",
              "fri": "Friday", "sat": "Saturday", "sun": "Sunday"}
 
-# The time zone for "open now". The server running this could be anywhere in
-# the world, so we always ask for the current time in Boston rather than the
-# server's own local time.
+# Standardizing the timezone to Boston local.
 BOSTON = ZoneInfo("America/New_York")
 
 

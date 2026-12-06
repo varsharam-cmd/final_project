@@ -13,8 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(HERE, "fridgefinder.db")
 DIRECTORY_CSV = os.path.join(HERE, "data", "directory.csv")
 
-# The admin account created on first run. Change the password with:
-#   flask --app app set-password
+# A default administrator username and password, which is used to
+# add/delete
 DEFAULT_ADMIN = ("administrator", "Password123")
 
 # THE TABLES
