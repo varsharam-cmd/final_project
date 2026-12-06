@@ -1,7 +1,7 @@
-import csv       # reads CSV spreadsheet files
-import os        # works with file paths
-import re        # regular expressions (text patterns), used in load_directory
-import sqlite3   # Python's built-in library for SQLite databases
+import csv
+import os
+import re
+import sqlite3
 
 from flask import g
 from werkzeug.security import generate_password_hash
