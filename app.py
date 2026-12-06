@@ -72,7 +72,7 @@ def home():
     cities = [row["city"] for row in db.execute("SELECT DISTINCT city FROM fridges ORDER BY city")]
 
     # COUNT(*) returns one row with one number in it. fetchone() gets that row,
-    # and [0] takes its first (only) value. 
+    # and [0] takes its first (only) value.
     count = db.execute("SELECT COUNT(*) FROM fridges").fetchone()[0]
 
     # Fill in templates/index.html. Each name=value pair becomes a variable
@@ -85,7 +85,7 @@ def fridge_list():
 
     The filters arrive in the address after a "?", for example
         /fridges?city=Cambridge&no_id=1
-    request.args is a dictionary-like object holding those pairs:
+    request.args is like a dictionary holding those pairs:
         request.args.get("city")  -> "Cambridge"
         request.args.get("no_id") -> "1"
     .get(name, default) returns the default when the filter wasn't used.
