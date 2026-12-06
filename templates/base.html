@@ -5,6 +5,9 @@
  {{ }} prints a value (Jinja "escapes" printed text, a name in <script> will show up as text)
  {% if ... %} ... {% endif %}: if statement
  {% for x in list %} ... {% endfor %}: for loop
+
+ template inheritance: every page shares this layout; other pages will extend this page and modify
+ blocks. if the page doens't modify the block, it'll keep whatever's on this page
  #}
  -->
 
