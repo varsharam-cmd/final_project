@@ -104,7 +104,6 @@ def fridge_list():
     sql = "SELECT * FROM fridges WHERE 1=1"
     params = []
     if search:
-        # LIKE does pattern matching; "%bread%" will return any value containing "bread".
         # We check three columns, so we need the pattern three times, once for each ?.
         # [x] * 3 makes a list with x repeated three times: [x, x, x].
         sql += " AND (name LIKE ? OR address LIKE ? OR neighborhood LIKE ?)"
@@ -122,29 +121,33 @@ def fridge_list():
     sql += " ORDER BY city, name"                    # sort by city, then by name within a city
 
     db = get_db()
+
+    # below returns a list of a list of dictionaries. The innermost dictionary matches values to column
+    # names in the table, and all of those columns are grouped in a list representing each row, and each row
+    # that fits our SQL-selected criteria will be included in this final, outer-most list
     fridges = db.execute(sql, params).fetchall()
 
 
-    # "Open now" can't be done in the SQL query, because it depends on the
-    # current time and on each fridge's weekly hours (see hours.py). So we
-    # work it out in Python for each fridge.
-    #
-    # This is a "dictionary comprehension": it loops over the fridges and
-    # builds a dictionary of  fridge id -> True / False / None. Written out:
+    # the open status of fridges is variable and more difficult to store in a
+    # db, so we find the time using the hours.py page and figure out which fridges are
+    # actually open using "dictionary comprehension", where we have Python loop over
+    # all of the fridges and build a dictionary of each fridge's ID as the value with a key of
+    # True/False/None
+    # this approach was suggested and debugged by Claude
     #     open_status = {}
     #     for f in fridges:
     #         open_status[f["id"]] = hours.is_open(f["hours_json"])
     open_status = {f["id"]: hours.is_open(f["hours_json"]) for f in fridges}
 
-    # If the "Open now" box was ticked, keep only fridges that are open.
-    # A list comprehension with an "if" is a filter: it keeps each f where
-    # the condition is True. (None, meaning "hours unknown", counts as false,
-    # so fridges with unknown hours are left out.)
+    # keeps fridges open that were selected to be "open now"
+    # A list comprehension w/ "if" only keeps keys where the value of
+    # the condition is True. (None counts as false, so fridges with unknown
+    # hours are left out.)
     if open_now:
         fridges = [f for f in fridges if open_status[f["id"]]]
 
     # The map's pins. The JavaScript in static/map.js needs, for each fridge
-    # that has a location, its name, address, coordinates and page address.
+    # a location, its name, address, coordinates and page address.
     # This comprehension loops over the fridges, skips any without a location
     # (the "if" at the end), and builds a small dictionary for each of the rest.
     # url_for("fridge_page", fridge_id=5) builds the address "/fridges/5".
