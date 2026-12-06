@@ -16,7 +16,7 @@ json.loads(text) turns the text back into a dictionary.
 Times are "HH:MM" on a 24-hour clock ("08:00", "20:00"), and each day must
 close by midnight.
 """
-import json
+import json #Load in JSON tools
 from datetime import datetime
 from zoneinfo import ZoneInfo
 

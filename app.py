@@ -146,8 +146,8 @@ def fridge_list():
     if open_now:
         fridges = [f for f in fridges if open_status[f["id"]]]
 
-    # The map's pins. The JavaScript in static/map.js needs, for each fridge
-    # a location, its name, address, coordinates and page address.
+    # map pins. The JavaScript in static/map.js needs location/name/address/coords/
+    # page address for each fridge
     # This comprehension loops over the fridges, skips any without a location
     # (the "if" at the end), and builds a small dictionary for each of the rest.
     # url_for("fridge_page", fridge_id=5) builds the address "/fridges/5".
@@ -155,7 +155,7 @@ def fridge_list():
              "url": url_for("fridge_page", fridge_id=f["id"])}
             for f in fridges if f["latitude"] is not None]
 
-    # Every city, for the dropdown (same as on the home page).
+    # Every city, for the dropdown (copied/modified from home page).
     cities = [row["city"] for row in db.execute("SELECT DISTINCT city FROM fridges ORDER BY city")]
 
     # The filter values are passed back too, so the form shows what the

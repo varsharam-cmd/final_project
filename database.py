@@ -1,19 +1,4 @@
-"""The database: table definitions, opening a connection, and loading the
-fridge directory from data/directory.csv the first time the app runs.
-
-SQLite keeps the whole database in one file, fridgefinder.db. To start over,
-stop the app and delete that file; it's recreated on the next run.
-
-A QUICK PICTURE OF THE DATABASE
-A database is a set of *tables*, a bit like spreadsheets. Each table has
-fixed *columns* (name, address, city, ...) and any number of *rows* (one row
-per fridge). We talk to it in SQL, a language for asking questions of tables:
-    SELECT * FROM fridges WHERE city = 'Cambridge'   -- read matching rows
-    INSERT INTO fridges (name, ...) VALUES (...)     -- add a row
-    UPDATE fridges SET name = ... WHERE id = 5       -- change a row
-    DELETE FROM fridges WHERE id = 5                 -- remove a row
-"""
-import csv       # reads spreadsheet files saved as CSV ("comma-separated values")
+import csv       # reads CSV spreadsheet files
 import os        # works with file paths
 import re        # regular expressions (text patterns), used in load_directory
 import sqlite3   # Python's built-in library for SQLite databases
