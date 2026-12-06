@@ -62,7 +62,7 @@ def home():
     db = get_db()
 
     # SELECT DISTINCT returns each city only once so we have a consolidated list of
-    # unique fridges. db.execute(...) gives back the matching rows one at a
+    # unique fridges. db.execute gives back the matching rows one at a
     # time; the "list comprehension" below loops over them and keeps just the
     # city from each row. Essentially:
     #     cities = []
@@ -201,25 +201,22 @@ def add_review(fridge_id):
     author = request.form.get("author_name", "").strip()
     rating = request.form.get("rating", "")
 
-    # CHECKING FOR BANNED WORDS
-    #
+    # checking for banned words:
     # 1. Join the review and the name, and make it all lowercase, so "SHIT"
     #    and "Shit" are caught too.
-    # 2. re.findall(r"[a-z]+", text) finds every run of letters: the pattern
+    # 2. re.findall(r"[a-z]+", text) finds every 1>= character string.
     #    [a-z] means "one letter from a to z" and + means "one or more of them".
-    #    So "It's great!" becomes ["it", "s", "great"]. This splits the text
-    #    into words and drops punctuation.
-    # 3. set(...) removes duplicate words.
-    # 4. words & BANNED_WORDS is the set *intersection*: the words that are in
-    #    both sets. If it's empty, nothing was banned. An empty set counts as
-    #    False in an if, and a non-empty one as True.
+    #    So "It's great!" becomes ["it", "s", "great"]
+    # 3. set removes duplicate words
+    # 4. words & BANNED_WORDS is the set *intersection* (ie the words that are in
+    #    both sets). If it's empty, nothing was banned. An empty set counts as
+    #    False in an if and a non-empty as True.
     #
     # Matching whole words (not searching for "dick" anywhere in the text)
     # means innocent words that contain a banned word, like "Dickens", still pass.
     words = set(re.findall(r"[a-z]+", (body + " " + author).lower()))
 
-    # Check the rules in order and stop at the first problem. flash() stores a
-    # message to show on the next page the visitor sees (base.html shows it).
+    # check that review obeys all requirements
     if len(body) < 10:
         flash("Please write at least a sentence.", "error")
     elif len(body) > 1000:
@@ -228,10 +225,10 @@ def add_review(fridge_id):
         flash("Please keep reviews respectful.", "error")
     elif rating not in ("", "1", "2", "3", "4", "5"):
         # The dropdown only offers these values, but anyone can send a
-        # hand-made request, so we check anyway.
+        # hand-made request, so we check just in case
         flash("Choose a rating from 1 to 5.", "error")
     else:
-        # Everything is fine: save it. "author or None" stores NULL (no value)
+        # "author or None" stores NULL (no value)
         # instead of an empty name. The rating arrives as text ("4"), so int()
         # turns it into a number; no rating is stored as None.
         db = get_db()
@@ -241,7 +238,7 @@ def add_review(fridge_id):
         db.commit()
         flash("Thanks! Your review is posted.")
 
-    # Either way, send the browser back to the fridge's page. redirect() tells
+    # redirect() sends user back to homepage, basically tells
     # the browser "go to this address now", so refreshing the page afterwards
     # doesn't submit the review a second time.
     return redirect(url_for("fridge_page", fridge_id=fridge_id))
@@ -250,19 +247,15 @@ def add_review(fridge_id):
 @app.route("/suggest", methods=["GET", "POST"])
 def suggest():
     """Visitors suggest a fridge. It's saved to the suggestions table and only
-    appears on the site once the admin approves it.
+    appears on the site once the admin approves it."""
 
-    This function handles both kinds of request:
-      - GET  (visiting /suggest): show an empty form.
-      - POST (submitting the form): check it, then save it or show the errors.
-    """
     if request.method == "POST":
-        values, errors = read_fridge_form(request.form)   # see read_fridge_form below
-        if not errors:   # an empty list counts as False, so "not errors" means "no errors"
+        values, errors = read_fridge_form(request.form)   # defined below
+        if not errors:   # an empty list counts as False
             db = get_db()
             # FRIDGE_FIELDS lists the column names in the same order as the
-            # columns below. The comprehension pulls each value out of the
-            # dictionary in that order, so each one lines up with its ?.
+            # columns below. The comprehension pulls takes the values from the
+            # dictionary in that order so they line up with each ?
             db.execute(
                 "INSERT INTO suggestions (name, address, neighborhood, city, hours_json, cost,"
                 " id_requirement, immigration_check, notes, contact, latitude, longitude)"
@@ -278,7 +271,7 @@ def suggest():
             flash(error, "error")
         return render_template("fridge_form.html", fridge=values, mode="suggest")
 
-    # A GET request: show an empty form.
+    # GET request = show an empty form.
     return render_template("fridge_form.html", fridge=EMPTY_FRIDGE, mode="suggest")
 
 
@@ -289,15 +282,12 @@ def about():
 
 @app.errorhandler(404)
 def not_found(error):
-    """Shown whenever a page doesn't exist (or abort(404) was called).
+    """Shown whenever a page doesn't exist or abort(404) is called.
     Returning (page, 404) sends the page with the status code 404, which
     tells the browser "not found" rather than "OK"."""
     return render_template("404.html"), 404
 
-
-# ---- The fridge form (used by "suggest", "add", "edit" and "review suggestion") ----
-
-# The database columns the form fills in, in a fixed order. Several SQL
+# db columns the form fills in, in a fixed order. a bunch of SQL
 # statements below list their columns in this same order, so
 # [values[c] for c in FRIDGE_FIELDS] produces the values in the right order.
 FRIDGE_FIELDS = ["name", "address", "neighborhood", "city", "hours_json", "cost",
@@ -318,14 +308,14 @@ def read_fridge_form(form):
         as NULL), and coordinates become numbers.
       - errors: a list of messages for the visitor. Empty means all good.
     """
-    # A dictionary comprehension: for each plain text field, take what was
+    # dictionary comprehension: for each plain text field, take what was
     # typed and remove surrounding spaces. `x or None` gives None when x is
     # an empty string (because "" counts as False), so blanks become None.
     values = {name: form.get(name, "").strip() or None
               for name in ["name", "address", "neighborhood", "city", "notes", "contact"]}
 
     # For each dropdown: keep the submitted value only if it's one of the
-    # allowed codes (a key in the dictionary); otherwise use "unknown". This
+    # keys in the dictionary); otherwise use "unknown"
     # stops anyone saving a made-up value with a hand-made request.
     values["cost"] = form.get("cost") if form.get("cost") in COSTS else "unknown"
     values["id_requirement"] = form.get("id_requirement") if form.get("id_requirement") in ID_RULES else "unknown"
@@ -335,22 +325,17 @@ def read_fridge_form(form):
     # list of errors, which becomes the start of our own list.
     values["hours_json"], errors = hours.from_form(form)
 
-    # Three fields are required. Loop over them and add a message for each blank one.
+    # three required fields––loop over them and add a message for each blank one
     for field in ["name", "address", "city"]:
         if not values[field]:
             errors.append(f"Please fill in the {field}.")
 
-    # MAP COORDINATES
-    # They're optional (a place can have no pin). If given, both must be
+    # map coordinates are optional, and if they're included, they must be
     # numbers, and they must be a real place on Earth: latitude runs from -90
     # (South Pole) to 90 (North Pole), longitude from -180 to 180.
     values["latitude"] = values["longitude"] = None   # start with "no pin"
     lat, lng = form.get("latitude", "").strip(), form.get("longitude", "").strip()
     if lat or lng:
-        # try/except: run the code in "try"; if any line raises a ValueError,
-        # jump straight to "except" instead of crashing. float("abc") raises
-        # ValueError, and so does our own `raise ValueError` for out-of-range
-        # numbers, so both problems end up at the same error message.
         try:
             values["latitude"], values["longitude"] = float(lat), float(lng)
             if not (-90 <= values["latitude"] <= 90 and -180 <= values["longitude"] <= 180):
@@ -358,8 +343,8 @@ def read_fridge_form(form):
         except ValueError:
             errors.append("The map location isn't valid. Click the map to set it.")
 
-    # Also keep the raw hours inputs (mon_open, mon_close, ...) so that, if
-    # there were errors, the form can show the times the person typed.
+    # keep the raw hours inputs (mon_open, mon_close, etc) so that if
+    # there were errors the form can show the times the person typed.
     # .update() copies every key/value pair from one dictionary into another.
     values.update(hours_form_values(values["hours_json"], form))
     return values, errors
@@ -369,11 +354,11 @@ def hours_form_values(hours_json, form=None):
     """The values for the hours part of the form (the radio buttons and the
     7 rows of times). There are two places they can come from:
       - form given: what the person just typed, to show it again after an error.
-      - no form:    the hours stored in the database, to fill in the Edit form.
+      - no form: the hours stored in the database, to fill in the Edit form.
     """
     if form is not None:
         values = {"hours_mode": form.get("hours_mode", "unknown")}
-        # Loop over the 7 days and copy each day's two times.
+        # Loop over days and copy each day's twice
         # f"{day}_open" builds the field name, e.g. "mon_open".
         for day in hours.DAYS:
             values[f"{day}_open"] = form.get(f"{day}_open", "")
@@ -388,7 +373,8 @@ def hours_form_values(hours_json, form=None):
         return {"hours_mode": "always"}
     values = {"hours_mode": "weekly"}
     for day in hours.DAYS:
-        if schedule.get(day):            # None (closed) is skipped, so the inputs stay blank
+        if schedule.get(day):
+            # None (closed) is skipped, so the inputs stay blank
             # schedule[day] is a list of two times, e.g. ["08:00", "20:00"].
             # Assigning it to two names at once "unpacks" it: the first item
             # goes into mon_open and the second into mon_close.
@@ -404,25 +390,9 @@ def form_values_from_row(row):
     values.update(hours_form_values(row["hours_json"]))
     return values
 
-
-# ---- Admin: logging in ------------------------------------------------------------
-
 def admin_required(view):
-    """A *decorator*: a function that takes a page function and returns a new,
-    wrapped version of it. Writing
-
-        @admin_required
-        def add_fridge(): ...
-
-    is short for  add_fridge = admin_required(add_fridge).  From then on,
-    calling add_fridge() actually runs wrapped() below, which first checks for
-    a login and only then calls the real add_fridge(). That way the login
-    check is written once instead of being copied into every admin page.
-
-    *args and **kwargs collect whatever arguments the page receives (such as
-    fridge_id) and pass them through unchanged. functools.wraps copies the
-    original function's name onto the wrapper, which Flask needs to tell the
-    pages apart.
+    """decorator: a function that takes a page function and returns a new,
+    wrapped version of it
     """
     @functools.wraps(view)
     def wrapped(*args, **kwargs):
@@ -434,22 +404,10 @@ def admin_required(view):
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    """Log the admin in.
-
-    HOW PASSWORDS ARE STORED
-    The database never contains the password itself, only a *hash* of it.
-    A hash function scrambles text into a fixed-length string in a way that
-    can't be reversed: you can't get "Password123" back from its hash. To
-    check a login, we hash what was typed in the same way and compare the two.
-    So even someone who copies the database file can't read anyone's password.
-    (Each hash also includes a random "salt", so two people with the same
-    password get different hashes.)
-    """
+    # this was borrowed from the Finance Pset and modified to fit our needs
     if request.method == "POST":
         user = get_db().execute("SELECT * FROM users WHERE username = ?",
                                 (request.form.get("username", ""),)).fetchone()
-        # `and` stops early: if no user was found (user is None), the password
-        # check is skipped and the whole condition is False.
         if user and check_password_hash(user["password_hash"], request.form.get("password", "")):
             # session works like a dictionary that Flask keeps in a signed
             # cookie in the browser. Storing the user's id there is what
@@ -458,37 +416,28 @@ def login():
             session.clear()
             session["user_id"] = user["id"]
             return redirect(url_for("admin_suggestions"))
-        # Same message whether the username or the password was wrong, so
-        # nobody can use this page to find out which usernames exist.
+
         flash("Wrong username or password.", "error")
     return render_template("login.html")
 
 
 @app.route("/logout", methods=["POST"])
 def logout():
-    session.clear()   # forget the user_id, so the browser is no longer logged in
+    session.clear()
+    # forget the user_id so browser is no longer logged in
     return redirect(url_for("home"))
 
 
 @app.cli.command("set-password")
 def set_password():
-    """A command you run in the terminal (not a web page) to change the
-    admin password:   flask --app app set-password
-    getpass() reads the password without showing it on the screen."""
     import getpass
     password = getpass.getpass("New password for 'administrator': ")
     db = get_db()
+    # update admin password in db
     db.execute("UPDATE users SET password_hash = ? WHERE username = 'administrator'",
                (generate_password_hash(password),))
     db.commit()
     print("Password changed.")
-
-
-# ---- Admin: fridges ---------------------------------------------------------------
-# Each page below has @admin_required under its @app.route, so only a
-# logged-in admin can use it. Each one follows the same GET/POST pattern as
-# suggest(): GET shows the form, POST checks it and either saves it or shows
-# the form again with the errors.
 
 @app.route("/admin/fridges/new", methods=["GET", "POST"])
 @admin_required
@@ -515,11 +464,11 @@ def edit_fridge(fridge_id):
     if request.method == "POST":
         values, errors = read_fridge_form(request.form)
         if not errors:
-            # UPDATE changes the existing row instead of adding a new one.
+            # UPDATE changes existing row instead of adding a new one
             # The 12 values from FRIDGE_FIELDS fill the first 12 ?s, and
             # `+ [fridge_id]` adds one more item for the ? in "WHERE id = ?".
-            # date('now') is SQLite's own function for today's date, so saving
-            # also records when the listing was last checked.
+            # date('now') is SQLite function for date, so saving
+            # also records when the listing was last checked
             db.execute(
                 "UPDATE fridges SET name = ?, address = ?, neighborhood = ?, city = ?, hours_json = ?,"
                 " cost = ?, id_requirement = ?, immigration_check = ?, notes = ?, contact = ?,"
@@ -565,7 +514,6 @@ def insert_fridge(values):
     return cursor.lastrowid
 
 
-# ---- Admin: suggestions and reviews ----------------------------------------------
 
 @app.route("/admin/suggestions")
 @admin_required

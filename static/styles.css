@@ -1,22 +1,5 @@
-/* FridgeFinder styles. Colors: green #2e7d4f (main), grey text #5f6b63,
-   light background #f6faf7. Text colors are dark enough to read easily.
-
-   HOW CSS WORKS
-   Each rule is a *selector* followed by { property: value; ... }.
-   The selector says which HTML elements the rule applies to:
-     h1           every <h1> element
-     .muted       every element with class="muted"
-     .card h2     every <h2> inside an element with class="card"
-     a:hover      a link while the mouse is over it
-     input[type=text]   <input> elements whose type is "text"
-   Sizes: px are screen pixels; rem is a multiple of the normal text size
-   (1rem = normal size, 2rem = twice as big).
-   Colors like #2e7d4f are red, green and blue amounts in hexadecimal
-   (2e, 7d, 4f), each from 00 (none) to ff (full).
-
-   Layout uses "flexbox" (display: flex), which lines items up in a row and
-   wraps them onto new lines when there isn't room, and "grid" for the cards
-   (see .cards below). */
+/* We used AI to help us format the style. We gave instructions about specific design elements
+and worked with AI and the html syntax repository to finalize the style of the website. */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

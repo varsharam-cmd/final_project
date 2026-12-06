@@ -1,20 +1,6 @@
-"""Opening hours: reading them from the form, and working out "open now".
-
-HOW HOURS ARE STORED
-A database column holds one value, but a week of hours is a lot of values.
-So we turn the hours into a single piece of text in JSON format (JSON looks
-almost exactly like a Python dictionary) and store that text in the
-hours_json column. It's one of:
-    {"always": true}                                 open 24/7
-    {"mon": ["08:00", "20:00"], "tue": null, ...}    one opening per day;
-                                                     null = closed that day
-or NULL (Python's None) when the hours aren't known.
-
-json.dumps(dictionary) turns a dictionary into that text, and
-json.loads(text) turns the text back into a dictionary.
-
-Times are "HH:MM" on a 24-hour clock ("08:00", "20:00"), and each day must
-close by midnight.
+""" This file defines opening hours by reading them from the original data.
+We used AI to help us understand the JSON format (which is similar to a python dictionary)
+which stores the hours as a single piece of tet. This is then converted back into a dictionary.
 """
 import json #Load in JSON. Format for sharing data.
 from datetime import datetime
@@ -30,14 +16,13 @@ BOSTON = ZoneInfo("America/New_York")
 
 
 def from_form(form):
-    """Used AI for assistance in formatting this section. This function reads the hour field
-        using JSON then uses the mode variable to define the hours.
-    """
+    #Used AI for assistance in formatting this section. This function reads the hour field
+    #using JSON then uses the mode variable to define the hours.
     mode = form.get("hours_mode", "unknown")
     if mode == "always":
         return json.dumps({"always": True}), []
     if mode != "weekly":
-        return None, []           # "Hours not known"
+        return None, []  #If hours are not known.
 
     # Using a for loop to build out the schedule. We have an empty dictionary and empty
     # list which the use fills with the appropriate information.
@@ -66,7 +51,7 @@ def load(hours_json):
 
 def is_open(hours_json):
     #Returns true, fale, or none depending on if the location is opened, closed, or no hours founds.
-    #It checks for none (no hours entered), then true (if its 24/7). Thenit searches today's day
+    #It checks for none (no hours entered), then true (if its 24/7). Then it searches today's day
     #in the week in Boston's time and looks up the hours for today. If the current time is between the
     #opening and closing time it returns true.
 
@@ -79,24 +64,15 @@ def is_open(hours_json):
     today = schedule.get(DAYS[now.weekday()])
     if today is None:
         return False
-    opens, closes = today                          # unpack the two-item list
-    # now.strftime("%H:%M") formats the current time the same way the stored
-    # times are written ("14:05"), so the same text comparison works (see
-    # from_form). Python allows a chain like a <= b < c, meaning
-    # "a <= b and b < c". The closing time itself counts as closed (< not <=).
+    opens, closes = today          #Unpacksand formats the list to makethe comparison work.
     return opens <= now.strftime("%H:%M") < closes
 
 
 def weekly(hours_json):
-    """The week's hours as a list of (day name, text) pairs, for the fridge's
-    page:  [("Monday", "08:00 – 20:00"), ("Tuesday", "Closed"), ...]
-    Returns an empty list if the hours are unknown or 24/7, since the page
-    shows a single line for those instead of a table."""
+    #Defines a list for when each fridge is open per day.
+    #schedule[day][0] is the opening time and schedule[day][1]
     schedule = load(hours_json)
     if not schedule or schedule.get("always"):
         return []
-    # A list comprehension that loops over the 7 days in order and builds one
-    # pair per day. schedule[day][0] is the opening time and schedule[day][1]
-    # the closing time; days stored as None (or missing) become "Closed".
     return [(DAY_NAMES[day], f"{schedule[day][0]} – {schedule[day][1]}" if schedule.get(day) else "Closed")
             for day in DAYS]
