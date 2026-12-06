@@ -90,6 +90,7 @@ def fridge_list():
         request.args.get("no_id") -> "1"
     .get(name, default) returns the default when the filter wasn't used.
     """
+    # The following was debugged by Claude
     search = request.args.get("q", "").strip()     # .strip() removes spaces at both ends
     city = request.args.get("city", "")
     cost = request.args.get("cost", "")
