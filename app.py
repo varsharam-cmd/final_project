@@ -13,3 +13,5 @@ from database import close_db, get_db, init_db     # our own file: database.py
 # for creating web application: __name__ tells Flask where this file is, so it
 # can find the templates/ and static/ folders next to it.
 app = Flask(__name__)
+
+# want Flask to close_db() at the end of requests 
