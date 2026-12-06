@@ -61,7 +61,7 @@ def home():
     # SELECT DISTINCT returns each city only once, even though many fridges
     # share a city. db.execute(...) gives back the matching rows one at a
     # time; the "list comprehension" below loops over them and keeps just the
-    # city from each row. It's a shorter way of writing:
+    # city from each row. Essentially:
     #     cities = []
     #     for row in db.execute(...):
     #         cities.append(row["city"])
