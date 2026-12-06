@@ -53,3 +53,24 @@ def template_helpers():
 
 # visitor page functions below
 
+@app.route("/")
+def home():
+    """The home page: a search box, a city dropdown, and a count of places."""
+    db = get_db()
+
+    # SELECT DISTINCT returns each city only once, even though many fridges
+    # share a city. db.execute(...) gives back the matching rows one at a
+    # time; the "list comprehension" below loops over them and keeps just the
+    # city from each row. It's a shorter way of writing:
+    #     cities = []
+    #     for row in db.execute(...):
+    #         cities.append(row["city"])
+    cities = [row["city"] for row in db.execute("SELECT DISTINCT city FROM fridges ORDER BY city")]
+
+    # COUNT(*) returns one row with one number in it. fetchone() gets that row,
+    # and [0] takes its first (only) value.
+    count = db.execute("SELECT COUNT(*) FROM fridges").fetchone()[0]
+
+    # Fill in templates/index.html. Each name=value pair becomes a variable
+    # the template can use, e.g. {{ count }}.
+    return render_template("index.html", cities=cities, count=count)
