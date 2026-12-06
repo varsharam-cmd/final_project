@@ -1,3 +1,6 @@
+# some of the libraries below were identified through previous PSets; others were
+# sources with the help/suggestions of Claude
+
 import functools   # used to build the @admin_required "decorator" further down
 import os          # to read environment variables (settings from outside the code)
 import re          # "regular expressions": patterns for finding words in text
