@@ -21,3 +21,6 @@ app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
 
 # want Flask to automatically close_db() at the end of requests
 app.teardown_appcontext(close_db)
+
+# create db tables and load fridge directory if this is the first time the app runs
+init_db()
