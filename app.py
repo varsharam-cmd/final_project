@@ -68,10 +68,11 @@ def home():
     #     cities = []
     #     for row in db.execute(...):
     #         cities.append(row["city"])
+    # the code below was optimized/shortened by Claude
     cities = [row["city"] for row in db.execute("SELECT DISTINCT city FROM fridges ORDER BY city")]
 
     # COUNT(*) returns one row with one number in it. fetchone() gets that row,
-    # and [0] takes its first (only) value.
+    # and [0] takes its first (only) value. 
     count = db.execute("SELECT COUNT(*) FROM fridges").fetchone()[0]
 
     # Fill in templates/index.html. Each name=value pair becomes a variable
