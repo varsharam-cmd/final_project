@@ -567,7 +567,7 @@ def delete_review(review_id):
     return redirect(url_for("fridge_page", fridge_id=review["fridge_id"]))
 
 
-# This block only runs when you start the program with  python app.py  (not
+# This block only runs when you start the program with python app.py (not
 # when another file imports it). app.run() starts a small web server on your
 # computer at http://localhost:5000. debug=False keeps Flask's interactive
 # debugger off; it's useful while developing but lets anyone who can reach the

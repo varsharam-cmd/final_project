@@ -1,16 +1,44 @@
 Title: FridgeFinder
 By Varsha Ram, Ansh More, and Andrew Chun
 
-Summary: FridgeFinder is a website that helps people experiencing homelessness, food insecurity, or anyone else who needs a meal find free community fridges and food programs in the Boston area. It currently lists 37 places (community fridges, food pantries, and meal programs) on a searchable map. For each one, it shows an address, hours of service, whether it requires an ID, contact information, and a link to get there via Google Maps. Visitors can filter for fridges that are in a certain neighborhood, are open right now, and don't require ID. They can also leave reviews on each fridge andsuggest new fridges to be added if they aren't already in the database. An administrator can edit, then approve or deny the listings, and remove any inappropriate reviews.
+Summary: FridgeFinder is an accessible database which allows people experiencing homelessness or food insecurity to determine the community fridge or affordable meal program in their area which best fits their needs. FridgeFinder is the first available website which filters fridges not only by location, but also by ID requirements, increasing accessibility for individuals without a valid ID or immigration status. Additionally, the website allows filtering for meal programs open at any given time and offers google maps links to consolidate and streamline information access.
 
-Video: ***URL***
+FridgeFinder is also a collaborative database with built-in features for users to review fridges and add new community fridges. Using an administrator login, website administrators can accept fridges and delete inappropriate comments, ensuring accountability.
 
-Requirements: Python 3.10 or newer, pip (to install Flask 3.1 or newer), a web browser, and an internet connection
+Video: https://youtu.be/-o8vDRAYnQI
+
+Requirements: Python 3.10 or newer, pip (to install Flask 3.1 or newer), and a web browser. The code runs in cs50.dev.
 
 Setup:
+For a MacOS/Linux:
+open terminal
+cd "/path/to/fridgefinder"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex))')"
+python -m flaks --app app set-password
+python -m flask --app app run
+
+For a Windows:
+open terminal
+cd "C:\path\to\fridgefinder"
+py -3 -m venv .venv
+.\. venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+$env:SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
+python -m flask --app app set-password
+python -m flask --app app run
 
 Configuration:
+SECRET_KEY Environment Variable: python -c "import secrets; print(secrets.token_hex(32))"
+Admin Password: username: administrator, password: Password123
 
 Running:
 
+
 Using:
+Finding a fridge: Type in a neighborhood or enter an address. You will see on the map the fridges that are close by.
+Filtering: Filter by checks for IDs and whether or not fridges are open. You will see the fridges that match your needs.
+Add a fridge or a review: Fill out the form to interact with the website.
+Login: Using the username "Administrator" and password "Password123" login. You will be able to add a fridge and delete review.
