@@ -3,7 +3,7 @@
 Our project, FridgeFinder, is a website that helps anyone in need of a meal find community fridges and food programs in the Boston area.
 
 
-()
+(We made this flow chart with the help of Claude)
  browser ──request──▶ app.py ──────────▶ templates/*.html ──HTML──▶ browser
                         │  ▲                                          │
              get_db()   │  │ rows                         static/map.js (map, pin picker)
