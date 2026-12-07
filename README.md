@@ -35,7 +35,7 @@ SECRET_KEY Environment Variable: python -c "import secrets; print(secrets.token_
 Admin Password: username: administrator, password: Password123
 
 Running:
-
+Open the GitHub repository of final_project
 
 Using:
 Finding a fridge: Type in a neighborhood or enter an address. You will see on the map the fridges that are close by.
