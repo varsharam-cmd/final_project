@@ -35,7 +35,8 @@ SECRET_KEY Environment Variable: python -c "import secrets; print(secrets.token_
 Admin Password: username: administrator, password: Password123
 
 Running:
-Open the GitHub repository of final_project
+Open the GitHub repository of final_project attached here: https://github.com/varsharam-cmd
+Click the green "Code" button in the repository and click "Create codespace on main"
 
 Using:
 Finding a fridge: Type in a neighborhood or enter an address. You will see on the map the fridges that are close by.
