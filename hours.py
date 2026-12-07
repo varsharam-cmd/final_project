@@ -50,10 +50,10 @@ def load(hours_json):
 
 
 def is_open(hours_json):
-    #Returns true, false, or none depending on if the location is opened, closed, or no hours founds.
-    #It checks for none (no hours entered), then true (if its 24/7). Then it searches today's day
-    #in the week in Boston's time and looks up the hours for today. If the current time is between the
-    #opening and closing time it returns true.
+    # Returns true, false, or none depending on if the location is opened, closed, or no hours founds.
+    # It checks for none (no hours entered), then true (if its 24/7). Then it searches today's day
+    # in the week in Boston's time and looks up the hours for today. If the current time is between the
+    # opening and closing time it returns true.
 
     schedule = load(hours_json)
     if schedule is None:
