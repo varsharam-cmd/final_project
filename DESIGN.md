@@ -42,7 +42,8 @@ CSV only loads when the fridges table is empty, so restarts don't duplicate entr
 
 3. A challenge we overcame
 
-While doing research, we found it hard to create a file that we could input directly into our code and then use
+While doing research, we found it hard to create a file that we could input directly into our code and then use the data about the fridges from. So, we used
+AI to clean up the CS
 
 
 4. Looking back
