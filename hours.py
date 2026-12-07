@@ -16,13 +16,13 @@ BOSTON = ZoneInfo("America/New_York")
 
 
 def from_form(form):
-    #Used AI for assistance in formatting this section. This function reads the hour field
-    #using JSON then uses the mode variable to define the hours.
+    # Used AI for assistance in formatting this section. This function reads the hour field
+    # using JSON then uses the mode variable to define the hours.
     mode = form.get("hours_mode", "unknown")
     if mode == "always":
         return json.dumps({"always": True}), []
     if mode != "weekly":
-        return None, []  #If hours are not known.
+        return None, []  # If hours are not known.
 
     # Using a for loop to build out the schedule. We have an empty dictionary and empty
     # list which the use fills with the appropriate information.
@@ -50,7 +50,7 @@ def load(hours_json):
 
 
 def is_open(hours_json):
-    #Returns true, fale, or none depending on if the location is opened, closed, or no hours founds.
+    #Returns true, false, or none depending on if the location is opened, closed, or no hours founds.
     #It checks for none (no hours entered), then true (if its 24/7). Then it searches today's day
     #in the week in Boston's time and looks up the hours for today. If the current time is between the
     #opening and closing time it returns true.
@@ -64,13 +64,13 @@ def is_open(hours_json):
     today = schedule.get(DAYS[now.weekday()])
     if today is None:
         return False
-    opens, closes = today          #Unpacksand formats the list to makethe comparison work.
+    opens, closes = today          #Unpacks and formats the list to makethe comparison work.
     return opens <= now.strftime("%H:%M") < closes
 
 
 def weekly(hours_json):
-    #Defines a list for when each fridge is open per day.
-    #schedule[day][0] is the opening time and schedule[day][1]
+    # Defines a list for when each fridge is open per day.
+    # schedule[day][0] is the opening time and schedule[day][1]
     schedule = load(hours_json)
     if not schedule or schedule.get("always"):
         return []
