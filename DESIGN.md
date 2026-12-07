@@ -42,7 +42,7 @@ CSV only loads when the fridges table is empty, so restarts don't duplicate entr
 
 3. A challenge we overcame
 
-
+While doing research, we found it hard to create a f
 
 
 4. Looking back
