@@ -6,7 +6,7 @@ import json #Load in JSON. Format for sharing data.
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-# The days go in order from 0 to 6 (Monday through Friday).
+# The days go in order from 0 to 6 (Monday through Sunday, 0 inclusive)
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 DAY_NAMES = {"mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday",
              "fri": "Friday", "sat": "Saturday", "sun": "Sunday"}
