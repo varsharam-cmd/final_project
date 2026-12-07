@@ -36,7 +36,7 @@ Admin Password: username: administrator, password: Password123
 
 Running:
 Open the GitHub repository of final_project attached here: https://github.com/varsharam-cmd
-Click the green "Code" button in the repository and click "Create codespace on main"
+Click the green "Code" button in the repository and click "Create codespace on main". Then, in terminal, type "flask run". This should open a port, and if you click this link, you should be able to open the website. 
 
 Using:
 Finding a fridge: Type in a neighborhood or enter an address. You will see on the map the fridges that are close by.
