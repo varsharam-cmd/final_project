@@ -42,8 +42,9 @@ CSV only loads when the fridges table is empty, so restarts don't duplicate entr
 
 3. A challenge we overcame
 
-While doing research, we found it hard to create a file that we could input directly into our code and then use the data about the fridges from. So, we used
-AI to clean up the CS
+While doing research, we found it hard to create a file that we could input directly into our code and then use the data about the fridges from. It was a
+spreadsheet that people could read, but for practical purposes it wasn't very useful. It also didn't have any coordinates, so nothing could go onto the map
+that we created. We used AI to help reorganize th
 
 
 4. Looking back
