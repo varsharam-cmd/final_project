@@ -248,7 +248,7 @@ def suggest():
         if not errors:   # an empty list counts as False
             db = get_db()
             # FRIDGE_FIELDS lists the column names in the same order as the
-            # columns below. The comprehension pulls takes the values from the
+            # columns below. The comprehension takes the values from the
             # dictionary in that order so they line up with each ?
             db.execute(
                 "INSERT INTO suggestions (name, address, neighborhood, city, hours_json, cost,"
@@ -259,8 +259,8 @@ def suggest():
             flash("Thank you! An administrator will check your suggestion before it appears on the site.")
             return redirect(url_for("fridge_list"))
 
-        # There were problems: show each one, and show the form again with
-        # what the visitor typed (so they don't have to start over).
+        # if there are errors, show each one, and show the form again with
+        # what the visitor typed so they don't have to start over
         for error in errors:
             flash(error, "error")
         return render_template("fridge_form.html", fridge=values, mode="suggest")
@@ -281,14 +281,14 @@ def not_found(error):
     tells the browser "not found" rather than "OK"."""
     return render_template("404.html"), 404
 
-# db columns the form fills in, in a fixed order. a bunch of SQL
+# db columns the form fills in, in a fixed order. the SQL
 # statements below list their columns in this same order, so
 # [values[c] for c in FRIDGE_FIELDS] produces the values in the right order.
 FRIDGE_FIELDS = ["name", "address", "neighborhood", "city", "hours_json", "cost",
                  "id_requirement", "notes", "contact", "latitude", "longitude"]
 
 # What an empty form starts with: the dropdowns on "Not sure" and hours on
-# "Hours not known". Fields not listed here simply start blank.
+# "Hours not known". Fields not listed start blank.
 EMPTY_FRIDGE = {"cost": "unknown", "id_requirement": "unknown",
                 "hours_mode": "unknown"}
 
@@ -297,24 +297,25 @@ def read_fridge_form(form):
     """Read and check the fridge form.
 
     Returns two things (a function can return a tuple, and the caller unpacks
-    it with  values, errors = read_fridge_form(...)):
+    it with values, errors = read_fridge_form(...)):
       - values: a dictionary ready to save. Blank text becomes None (stored
         as NULL), and coordinates become numbers.
       - errors: a list of messages for the visitor. Empty means all good.
     """
     # dictionary comprehension: for each plain text field, take what was
     # typed and remove surrounding spaces. `x or None` gives None when x is
-    # an empty string (because "" counts as False), so blanks become None.
+    # an empty string ("" counts as False), so blanks become None.
+    # essentially just converts the data into a form that's more usable in Python
     values = {name: form.get(name, "").strip() or None
               for name in ["name", "address", "neighborhood", "city", "notes", "contact"]}
 
     # For each dropdown: keep the submitted value only if it's one of the
-    # keys in the dictionary); otherwise use "unknown"
-    # stops anyone saving a made-up value with a hand-made request.
+    # keys in the dictionary; otherwise use "unknown"
+    # stops anyone saving a made-up value with a hand-made request
     values["cost"] = form.get("cost") if form.get("cost") in COSTS else "unknown"
     values["id_requirement"] = form.get("id_requirement") if form.get("id_requirement") in ID_RULES else "unknown"
 
-    # The hours part of the form is handled in hours.py. It also returns a
+    # The hours part of the form is handled in hours.py, also returns a
     # list of errors, which becomes the start of our own list.
     values["hours_json"], errors = hours.from_form(form)
 
@@ -325,7 +326,7 @@ def read_fridge_form(form):
 
     # map coordinates are optional, and if they're included, they must be
     # numbers, and they must be a real place on Earth: latitude runs from -90
-    # (South Pole) to 90 (North Pole), longitude from -180 to 180.
+    # to 90, longitude from -180 to 180.
     values["latitude"] = values["longitude"] = None   # start with "no pin"
     lat, lng = form.get("latitude", "").strip(), form.get("longitude", "").strip()
     if lat or lng:
