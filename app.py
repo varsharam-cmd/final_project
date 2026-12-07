@@ -368,8 +368,8 @@ def hours_form_values(hours_json, form=None):
     values = {"hours_mode": "weekly"}
     for day in hours.DAYS:
         if schedule.get(day):
-            # None (closed) is skipped, so the inputs stay blank
-            # schedule[day] is a list of two times, e.g. ["08:00", "20:00"].
+            # None (closed) is skipped --> the inputs stay blank
+            # schedule[day] is a list of two times, like ["08:00", "20:00"].
             # Assigning it to two names at once "unpacks" it: the first item
             # goes into mon_open and the second into mon_close.
             values[f"{day}_open"], values[f"{day}_close"] = schedule[day]
