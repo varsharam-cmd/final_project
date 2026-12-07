@@ -49,7 +49,9 @@ that we created. We used AI to help reorganize the data into a new CSV file, cal
 
 4. Looking back
 
-If we could go back and redo the project, we would want to structure some of the data differently, like the requirements. Some
+If we could go back and redo the project, we would want to expand on the fields we could filter by, and structure some of the data differently, like the requirements. Somerequirements, such as "proof of residency" only appear as text, so they are much harder to filter for. A requirements field with fixed choices would be much easier to use and expand upon.
+
+If we had more time, we would want t
 
 
 5. AI disclosure

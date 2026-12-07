@@ -1,5 +1,3 @@
-
-
 Title: FridgeFinder
 By Varsha Ram, Ansh More, and Andrew Chun
 
