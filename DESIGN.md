@@ -44,9 +44,12 @@ CSV only loads when the fridges table is empty, so restarts don't duplicate entr
 
 While doing research, we found it hard to create a file that we could input directly into our code and then use the data about the fridges from. It was a
 spreadsheet that people could read, but for practical purposes it wasn't very useful. It also didn't have any coordinates, so nothing could go onto the map
-that we created. We used AI to help reorganize th
+that we created. We used AI to help reorganize the data into a new CSV file, called directory.csv. It had newly created columns that were separated into the fields we wanted to sort by and use.
 
 
 4. Looking back
+
+If we could go back and redo the project, we would want to structure some of the data differently, like the requirements. Some
+
 
 5. AI disclosure
