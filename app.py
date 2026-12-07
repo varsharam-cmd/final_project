@@ -35,8 +35,6 @@ init_db()
 COSTS = {"free": "Free", "pay_what_you_can": "Pay what you can",
          "low_cost": "Low cost", "unknown": "Not sure"}
 ID_RULES = {"none": "No ID needed", "id_required": "ID required", "unknown": "Not sure"}
-IMMIGRATION = {"no": "No immigration status questions",
-               "yes": "Asks about immigration status", "unknown": "Not sure"}
 
 # banned words
 BANNED_WORDS = {"fuck", "fucking", "shit", "bitch", "asshole", "bastard", "cunt", "dick", "slut", "whore"}
@@ -50,7 +48,7 @@ def template_helpers():
 
     "logged_in" True when the visitor's session has a user_id in it,
     which only happens after a successful admin login (see login())."""
-    return {"COSTS": COSTS, "ID_RULES": ID_RULES, "IMMIGRATION": IMMIGRATION,
+    return {"COSTS": COSTS, "ID_RULES": ID_RULES,
             "DAYS": hours.DAYS, "DAY_NAMES": hours.DAY_NAMES,
             "logged_in": "user_id" in session}
 
@@ -98,7 +96,6 @@ def fridge_list():
     # Comparing with == "1" turns that into True or False.
     open_now = request.args.get("open_now") == "1"
     no_id = request.args.get("no_id") == "1"
-    no_immigration = request.args.get("no_immigration") == "1"
 
     # designing fixed sql requests in response to user input
     sql = "SELECT * FROM fridges WHERE 1=1"
@@ -116,8 +113,6 @@ def fridge_list():
         params.append(cost)
     if no_id:
         sql += " AND id_requirement = 'none'"        # fixed text, nothing from the visitor
-    if no_immigration:
-        sql += " AND immigration_check = 'no'"
     sql += " ORDER BY city, name"                    # sort by city, then by name within a city
 
     db = get_db()
@@ -152,7 +147,6 @@ def fridge_list():
     # (the "if" at the end), and builds a small dictionary for each of the rest.
     # url_for("fridge_page", fridge_id=5) builds the address "/fridges/5".
 
-    # NOTE: bug here: clicking "open now" doesn't actually change pins shown
     pins = [{"name": f["name"], "address": f["address"], "lat": f["latitude"], "lng": f["longitude"],
              "url": url_for("fridge_page", fridge_id=f["id"])}
             for f in fridges if f["latitude"] is not None]
@@ -162,7 +156,7 @@ def fridge_list():
 
     return render_template("fridges.html", fridges=fridges, pins=pins, open_status=open_status,
                            cities=cities, search=search, city=city, cost=cost,
-                           open_now=open_now, no_id=no_id, no_immigration=no_immigration)
+                           open_now=open_now, no_id=no_id)
 
 
 @app.route("/fridges/<int:fridge_id>")
@@ -258,8 +252,8 @@ def suggest():
             # dictionary in that order so they line up with each ?
             db.execute(
                 "INSERT INTO suggestions (name, address, neighborhood, city, hours_json, cost,"
-                " id_requirement, immigration_check, notes, contact, latitude, longitude)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " id_requirement, notes, contact, latitude, longitude)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 [values[c] for c in FRIDGE_FIELDS])
             db.commit()
             flash("Thank you! An administrator will check your suggestion before it appears on the site.")
@@ -291,11 +285,11 @@ def not_found(error):
 # statements below list their columns in this same order, so
 # [values[c] for c in FRIDGE_FIELDS] produces the values in the right order.
 FRIDGE_FIELDS = ["name", "address", "neighborhood", "city", "hours_json", "cost",
-                 "id_requirement", "immigration_check", "notes", "contact", "latitude", "longitude"]
+                 "id_requirement", "notes", "contact", "latitude", "longitude"]
 
 # What an empty form starts with: the dropdowns on "Not sure" and hours on
 # "Hours not known". Fields not listed here simply start blank.
-EMPTY_FRIDGE = {"cost": "unknown", "id_requirement": "unknown", "immigration_check": "unknown",
+EMPTY_FRIDGE = {"cost": "unknown", "id_requirement": "unknown",
                 "hours_mode": "unknown"}
 
 
@@ -319,7 +313,6 @@ def read_fridge_form(form):
     # stops anyone saving a made-up value with a hand-made request.
     values["cost"] = form.get("cost") if form.get("cost") in COSTS else "unknown"
     values["id_requirement"] = form.get("id_requirement") if form.get("id_requirement") in ID_RULES else "unknown"
-    values["immigration_check"] = form.get("immigration_check") if form.get("immigration_check") in IMMIGRATION else "unknown"
 
     # The hours part of the form is handled in hours.py. It also returns a
     # list of errors, which becomes the start of our own list.
@@ -465,13 +458,13 @@ def edit_fridge(fridge_id):
         values, errors = read_fridge_form(request.form)
         if not errors:
             # UPDATE changes existing row instead of adding a new one
-            # The 12 values from FRIDGE_FIELDS fill the first 12 ?s, and
+            # The 11 values from FRIDGE_FIELDS fill the first 11 ?s, and
             # `+ [fridge_id]` adds one more item for the ? in "WHERE id = ?".
             # date('now') is SQLite function for date, so saving
             # also records when the listing was last checked
             db.execute(
                 "UPDATE fridges SET name = ?, address = ?, neighborhood = ?, city = ?, hours_json = ?,"
-                " cost = ?, id_requirement = ?, immigration_check = ?, notes = ?, contact = ?,"
+                " cost = ?, id_requirement = ?, notes = ?, contact = ?,"
                 " latitude = ?, longitude = ?, last_verified = date('now') WHERE id = ?",
                 [values[c] for c in FRIDGE_FIELDS] + [fridge_id])
             db.commit()
@@ -504,8 +497,8 @@ def insert_fridge(values):
     db = get_db()
     cursor = db.execute(
         "INSERT INTO fridges (name, address, neighborhood, city, hours_json, cost, id_requirement,"
-        " immigration_check, notes, contact, latitude, longitude, last_verified)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, date('now'))",
+        " notes, contact, latitude, longitude, last_verified)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, date('now'))",
         [values[c] for c in FRIDGE_FIELDS])
     db.commit()
     # The database picks the new row's id itself (AUTOINCREMENT, see

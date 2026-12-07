@@ -32,7 +32,6 @@
          nothing. "checked" keeps the box ticked after filtering. #}
       <label class="check"><input type="checkbox" name="open_now" value="1" {% if open_now %}checked{% endif %}> Open now</label>
       <label class="check"><input type="checkbox" name="no_id" value="1" {% if no_id %}checked{% endif %}> No ID required</label>
-      <label class="check"><input type="checkbox" name="no_immigration" value="1" {% if no_immigration %}checked{% endif %}> No immigration status questions</label>
       <button type="submit">Filter</button>
       <a href="{{ url_for('fridge_list') }}">Clear</a>
     </div>
@@ -63,8 +62,6 @@
           {% if f['cost'] != 'unknown' %}<span class="tag">{{ COSTS[f['cost']] }}</span>{% endif %}
           {% if f['id_requirement'] == 'none' %}<span class="tag">No ID needed</span>
           {% elif f['id_requirement'] == 'id_required' %}<span class="tag warn">ID required</span>{% endif %}
-          {% if f['immigration_check'] == 'no' %}<span class="tag">No status questions</span>
-          {% elif f['immigration_check'] == 'yes' %}<span class="tag warn">Asks immigration status</span>{% endif %}
         </div>
       </a>
     {# Jinja's for loop can have an {% else %}: it's used when the list was

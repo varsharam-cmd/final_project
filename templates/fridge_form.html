@@ -14,7 +14,7 @@
 
 {# A small helper: a dropdown for one of the choice dictionaries in app.py.
    A "macro" is Jinja's version of a function: it's defined once here and
-   used three times below, e.g. {{ dropdown("cost", "Cost", COSTS) }}.
+   used two times below, e.g. {{ dropdown("cost", "Cost", COSTS) }}.
    The loop makes one <option> per choice, and marks the fridge's current
    value as selected. #}
 {% macro dropdown(name, label, choices) %}
@@ -75,7 +75,6 @@
 
     {{ dropdown("cost", "Cost", COSTS) }}
     {{ dropdown("id_requirement", "ID", ID_RULES) }}
-    {{ dropdown("immigration_check", "Immigration status", IMMIGRATION) }}
     <label>Notes <textarea name="notes" rows="3">{{ fridge['notes'] or '' }}</textarea></label>
     <label>Contact <input type="text" name="contact" value="{{ fridge['contact'] or '' }}"></label>
 

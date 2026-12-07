@@ -28,7 +28,6 @@
        in the dictionaries from app.py gives the text to show ("ID required"). #}
     <p><strong>Cost:</strong> {{ COSTS[fridge['cost']] }}</p>
     <p><strong>ID:</strong> {{ ID_RULES[fridge['id_requirement']] }}</p>
-    <p><strong>Immigration status:</strong> {{ IMMIGRATION[fridge['immigration_check']] }}</p>
     {% if fridge['notes'] %}<p>{{ fridge['notes'] }}</p>{% endif %}
     {% if fridge['contact'] %}<p><strong>Contact:</strong> {{ fridge['contact'] }}</p>{% endif %}
     <p class="muted">{% if fridge['last_verified'] %}Last verified {{ fridge['last_verified'] }}{% else %}Not verified yet{% endif %}</p>

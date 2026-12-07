@@ -39,7 +39,6 @@ CREATE TABLE IF NOT EXISTS fridges (
     hours_json        TEXT,             -- weekly hours; see hours.py (NULL = not known)
     cost              TEXT NOT NULL,    -- free / pay_what_you_can / low_cost / unknown
     id_requirement    TEXT NOT NULL,    -- none / id_required / unknown
-    immigration_check TEXT NOT NULL,    -- no / yes / unknown
     notes             TEXT,
     contact           TEXT,
     latitude          REAL,             -- map pin; NULL = not on the map
@@ -58,7 +57,6 @@ CREATE TABLE IF NOT EXISTS suggestions (
     hours_json        TEXT,
     cost              TEXT NOT NULL,
     id_requirement    TEXT NOT NULL,
-    immigration_check TEXT NOT NULL,
     notes             TEXT,
     contact           TEXT,
     latitude          REAL,
@@ -176,9 +174,9 @@ def load_directory(conn):
             # instead of directly
             conn.execute(
                 "INSERT INTO fridges (name, address, neighborhood, city, cost, id_requirement,"
-                " immigration_check, notes, contact, latitude, longitude)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " notes, contact, latitude, longitude)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (row["name"], row["address"], row["neighborhood"] or None, row["city"],
-                 cost, id_requirement, "unknown", notes, row["contact"] or None,
+                 cost, id_requirement, notes, row["contact"] or None,
                  float(row["latitude"]), float(row["longitude"])),
             )

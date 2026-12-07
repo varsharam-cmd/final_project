@@ -1,8 +1,9 @@
-1.
-Overview
+1. Overview
 
 Our project, FridgeFinder, is a website that helps anyone in need of a meal find community fridges and food programs in the Boston area.
 
+
+()
  browser ──request──▶ app.py ──────────▶ templates/*.html ──HTML──▶ browser
                         │  ▲                                          │
              get_db()   │  │ rows                         static/map.js (map, pin picker)
@@ -11,7 +12,13 @@ Our project, FridgeFinder, is a website that helps anyone in need of a meal find
                         ▲
      data/directory.csv ┘
 
-
+Files:
+app.py - responsible for every route, form
+database.py -
+hours.py -
+static/map.js -
+templates/ -
+data/ -
 
 2. Key design decisions
 
