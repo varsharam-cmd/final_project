@@ -359,7 +359,7 @@ def hours_form_values(hours_json, form=None):
             values[f"{day}_close"] = form.get(f"{day}_close", "")
         return values
 
-    # Otherwise, turn the stored hours back into form values.
+    # otherwise turn the stored hours back into form values
     schedule = hours.load(hours_json)
     if schedule is None:                 # hours not known
         return {"hours_mode": "unknown"}

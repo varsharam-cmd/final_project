@@ -5,7 +5,7 @@ Summary: FridgeFinder is a website that helps people experiencing homelessness, 
 
 Video: ***URL***
 
-Requirements:
+Requirements: Python 3.10 or newer, pip (to install Flask 3.1 or newer), a web browser, and an internet connection
 
 Setup:
 
